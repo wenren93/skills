@@ -2,6 +2,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -116,6 +117,23 @@ class ContextTokenAlertCliTests(unittest.TestCase):
         self.assertIn("当前会话上下文已使用", self.alerts()[0])
         self.assertIn('sound name "Glass"', self.alerts()[0])
         self.assertIn("delay 1", self.alerts()[0])
+
+    def test_notification_includes_thread_title(self):
+        thread_id = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+        self.append_usage(thread_id, 155_000)
+        with sqlite3.connect(self.codex_home / "state_5.sqlite") as database:
+            database.execute(
+                "CREATE TABLE threads (id TEXT PRIMARY KEY, title TEXT NOT NULL)"
+            )
+            database.execute(
+                "INSERT INTO threads (id, title) VALUES (?, ?)",
+                (thread_id, "实现 Codex 上下文 Token 提醒"),
+            )
+
+        self.invoke(thread_id)
+
+        self.assertEqual(len(self.alerts()), 1)
+        self.assertIn("实现 Codex 上下文 Token 提醒", self.alerts()[0])
 
     def test_compaction_resets_alert_for_next_crossing(self):
         thread_id = "33333333-3333-4333-8333-333333333333"

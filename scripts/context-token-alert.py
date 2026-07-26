@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import sqlite3
 import subprocess
 import sys
 from typing import Iterator
@@ -109,7 +110,47 @@ def mark_crossing(thread_id: str, is_above_threshold: bool) -> bool:
         return True
 
 
-def send_notification(total_tokens: int, context_window: int | None) -> None:
+def lookup_thread_title(codex_home: Path, thread_id: str) -> str | None:
+    database_paths = [
+        codex_home / "state_5.sqlite",
+        codex_home / "sqlite" / "state_5.sqlite",
+    ]
+    for database_path in database_paths:
+        if not database_path.is_file():
+            continue
+        try:
+            with sqlite3.connect(
+                f"file:{database_path}?mode=ro",
+                uri=True,
+                timeout=0.1,
+            ) as database:
+                columns = {
+                    row[1]
+                    for row in database.execute("PRAGMA table_info(threads)")
+                }
+                title_expression = (
+                    "COALESCE(NULLIF(name, ''), title)"
+                    if "name" in columns
+                    else "title"
+                )
+                row = database.execute(
+                    f"SELECT {title_expression} FROM threads WHERE id = ?",
+                    (thread_id,),
+                ).fetchone()
+            if row and isinstance(row[0], str):
+                title = " ".join(row[0].split())
+                if title:
+                    return title[:77] + "..." if len(title) > 80 else title
+        except (OSError, sqlite3.Error):
+            continue
+    return None
+
+
+def send_notification(
+    total_tokens: int,
+    context_window: int | None,
+    thread_title: str | None,
+) -> None:
     osascript = os.environ.get(
         "CONTEXT_TOKEN_ALERT_OSASCRIPT",
         "/usr/bin/osascript",
@@ -125,13 +166,15 @@ def send_notification(total_tokens: int, context_window: int | None) -> None:
             "-e",
             "on run argv",
             "-e",
-            "display notification (item 2 of argv) "
-            'with title (item 1 of argv) sound name "Glass"',
+            "display notification (item 3 of argv) "
+            "with title (item 1 of argv) subtitle (item 2 of argv) "
+            'sound name "Glass"',
             "-e",
             "delay 1",
             "-e",
             "end run",
             title,
+            thread_title or "",
             message,
         ],
         check=False,
@@ -183,7 +226,11 @@ def main(argv: list[str]) -> int:
             return 0
         total_tokens, context_window = usage
         if mark_crossing(thread_id, total_tokens >= DEFAULT_THRESHOLD):
-            send_notification(total_tokens, context_window)
+            send_notification(
+                total_tokens,
+                context_window,
+                lookup_thread_title(codex_home, thread_id),
+            )
     except Exception:
         return 0
     return 0
