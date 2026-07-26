@@ -72,7 +72,7 @@ def latest_usage(rollout: Path) -> tuple[int, int | None] | None:
             ):
                 context_window = None
             return total_tokens, context_window
-        except (json.JSONDecodeError, KeyError, TypeError):
+        except (json.JSONDecodeError, AttributeError, KeyError, TypeError):
             continue
     return None
 
@@ -117,13 +117,21 @@ def send_notification(total_tokens: int, context_window: int | None) -> None:
     usage = f"{total_tokens:,}"
     if context_window is not None:
         usage += f" / {context_window:,}"
+    title = "Codex 上下文提醒"
     message = f"当前会话上下文已使用 {usage} Token"
-    script = (
-        f'display notification {json.dumps(message)} '
-        f'with title {json.dumps("Codex 上下文提醒")}'
-    )
     subprocess.run(
-        [osascript, "-e", script],
+        [
+            osascript,
+            "-e",
+            "on run argv",
+            "-e",
+            "display notification (item 2 of argv) "
+            "with title (item 1 of argv)",
+            "-e",
+            "end run",
+            title,
+            message,
+        ],
         check=False,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,

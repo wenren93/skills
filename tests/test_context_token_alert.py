@@ -112,6 +112,8 @@ class ContextTokenAlertCliTests(unittest.TestCase):
         self.assertEqual(repeated_above_threshold.returncode, 0)
         self.assertEqual(len(self.alerts()), 1)
         self.assertIn("150,000 / 258,400 Token", self.alerts()[0])
+        self.assertIn("Codex 上下文提醒", self.alerts()[0])
+        self.assertIn("当前会话上下文已使用", self.alerts()[0])
 
     def test_compaction_resets_alert_for_next_crossing(self):
         thread_id = "33333333-3333-4333-8333-333333333333"
@@ -175,6 +177,18 @@ class ContextTokenAlertCliTests(unittest.TestCase):
 
         self.assertEqual(len(self.alerts()), 1)
         self.assertIn("156,320 / 258,400 Token", self.alerts()[0])
+
+    def test_last_valid_token_record_is_used_after_invalid_json_shapes(self):
+        thread_id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        self.append_usage(thread_id, 157_000)
+        with self.rollout_path(thread_id).open("a", encoding="utf-8") as file:
+            file.write('{"payload":{"type":"token_count","info":[]}}\n')
+            file.write('{"payload":[]}\n')
+
+        self.invoke(thread_id)
+
+        self.assertEqual(len(self.alerts()), 1)
+        self.assertIn("157,000 / 258,400 Token", self.alerts()[0])
 
     def test_chain_command_receives_original_notify_payload(self):
         chain_log = self.root / "chain.jsonl"
