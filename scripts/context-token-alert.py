@@ -14,7 +14,7 @@ import sys
 from typing import Iterator
 
 
-DEFAULT_THRESHOLD = 150_000
+DEFAULT_THRESHOLD = 140_000
 CHAIN_FLAG = "--chain"
 THREAD_ID_PATTERN = re.compile(
     r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"

@@ -89,7 +89,7 @@ class ContextTokenAlertCliTests(unittest.TestCase):
         thread_id = "11111111-1111-4111-8111-111111111111"
         self.append_usage(
             thread_id,
-            149_999,
+            139_999,
             accumulated_tokens=2_000_000,
         )
 
@@ -102,9 +102,9 @@ class ContextTokenAlertCliTests(unittest.TestCase):
 
     def test_first_threshold_crossing_notifies_once(self):
         thread_id = "22222222-2222-4222-8222-222222222222"
-        self.append_usage(thread_id, 149_999)
+        self.append_usage(thread_id, 139_999)
         self.invoke(thread_id)
-        self.append_usage(thread_id, 150_000)
+        self.append_usage(thread_id, 140_000)
         first_crossing = self.invoke(thread_id)
         self.append_usage(thread_id, 175_000)
         repeated_above_threshold = self.invoke(thread_id)
@@ -112,7 +112,7 @@ class ContextTokenAlertCliTests(unittest.TestCase):
         self.assertEqual(first_crossing.returncode, 0)
         self.assertEqual(repeated_above_threshold.returncode, 0)
         self.assertEqual(len(self.alerts()), 1)
-        self.assertIn("150,000 / 258,400 Token", self.alerts()[0])
+        self.assertIn("140,000 / 258,400 Token", self.alerts()[0])
         self.assertIn("Codex 上下文提醒", self.alerts()[0])
         self.assertIn("当前会话上下文已使用", self.alerts()[0])
         self.assertIn('sound name "Glass"', self.alerts()[0])
@@ -137,12 +137,12 @@ class ContextTokenAlertCliTests(unittest.TestCase):
 
     def test_compaction_resets_alert_for_next_crossing(self):
         thread_id = "33333333-3333-4333-8333-333333333333"
-        for active_tokens in (150_000, 80_000, 160_000):
+        for active_tokens in (140_000, 80_000, 160_000):
             self.append_usage(thread_id, active_tokens)
             self.invoke(thread_id)
 
         self.assertEqual(len(self.alerts()), 2)
-        self.assertIn("150,000 / 258,400 Token", self.alerts()[0])
+        self.assertIn("140,000 / 258,400 Token", self.alerts()[0])
         self.assertIn("160,000 / 258,400 Token", self.alerts()[1])
 
     def test_threads_keep_independent_alert_state(self):
