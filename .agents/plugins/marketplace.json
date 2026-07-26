@@ -1,0 +1,20 @@
+{
+  "name": "wenren93",
+  "interface": {
+    "displayName": "Wenren93"
+  },
+  "plugins": [
+    {
+      "name": "wenren-skills",
+      "source": {
+        "source": "local",
+        "path": "./plugins/wenren-skills"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

@@ -64,7 +64,18 @@ Two ways to install, two philosophies:
 - **[skills.sh](https://skills.sh/mattpocock/skills)** copies the skills into your project so you can hack on them and make them your own.
 - **The plugin** keeps them as a read-only, always-current bundle you don't edit — best when you just want my set to work and follow along as it evolves.
 
-> Using Codex or another agent? The [skills.sh installer](https://skills.sh/mattpocock/skills) already installs these skills into Codex and other Agent-Skills-standard harnesses today. A native Codex plugin is on the roadmap — see [`.agents/adr/0002-ship-as-a-claude-code-plugin.md`](./.agents/adr/0002-ship-as-a-claude-code-plugin.md).
+## Install as a Codex plugin
+
+The promoted skill set also ships as a native Codex plugin from this repository:
+
+```bash
+codex plugin marketplace add wenren93/skills
+codex plugin add wenren-skills@wenren93
+```
+
+Start a new Codex task after installing or updating so the plugin skills are loaded. The Codex package contains only skills selected from the promoted `engineering` and `productivity` buckets; draft, personal, miscellaneous, and deprecated skills are excluded.
+
+Using another agent? The [skills.sh installer](https://skills.sh/mattpocock/skills) remains the universal editable-copy installation path.
 
 ## Why These Skills Exist
 

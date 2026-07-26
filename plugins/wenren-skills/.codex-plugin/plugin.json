@@ -1,0 +1,37 @@
+{
+  "name": "wenren-skills",
+  "version": "0.1.0",
+  "description": "A curated set of engineering and productivity skills for Codex.",
+  "author": {
+    "name": "wenren93",
+    "url": "https://github.com/wenren93"
+  },
+  "homepage": "https://github.com/wenren93/skills",
+  "repository": "https://github.com/wenren93/skills",
+  "license": "MIT",
+  "keywords": [
+    "engineering",
+    "skills",
+    "tdd",
+    "code-review",
+    "productivity"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Wenren Skills",
+    "shortDescription": "Engineering workflows for planning, implementation, and review.",
+    "longDescription": "A promoted-only collection of composable engineering and productivity skills, including debugging, TDD, code review, domain modeling, research, and planning workflows.",
+    "developerName": "wenren93",
+    "category": "Productivity",
+    "capabilities": [
+      "Engineering workflows",
+      "Productivity workflows"
+    ],
+    "websiteURL": "https://github.com/wenren93/skills",
+    "defaultPrompt": [
+      "Help me choose the right engineering workflow.",
+      "Turn this conversation into an implementation plan.",
+      "Review the current changes against the repository standards."
+    ]
+  }
+}

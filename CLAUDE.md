@@ -7,9 +7,24 @@ Skills are organized into bucket folders under `skills/`:
 - `in-progress/` — drafts not yet ready to ship
 - `deprecated/` — no longer used
 
-Every skill in `engineering/` or `productivity/` (the **promoted** buckets) must have a reference in the top-level `README.md` and an entry in `.claude-plugin/plugin.json`'s `skills` array (the Claude Code plugin ships exactly the promoted set). Skills in `misc/`, `personal/`, `in-progress/`, and `deprecated/` must not appear in either.
+Every skill in `engineering/` or `productivity/` (the **promoted** buckets) must have a reference in the top-level `README.md` and an entry in `.claude-plugin/plugin.json`'s `skills` array. That explicit array is the single source of truth for both native plugins. Skills in `misc/`, `personal/`, `in-progress/`, and `deprecated/` must not appear in it.
 
-The repo is also its own single-plugin Claude Code marketplace: `.claude-plugin/marketplace.json` lists the one `mattpocock-skills` plugin. When bumping the release version, keep `.claude-plugin/plugin.json`'s `version` in sync with `package.json`'s — Claude uses the plugin `version` to decide when installed users see an update. Run `claude plugin validate . --strict` after touching either manifest. Why a Claude plugin but not (yet) a Codex one lives in [.agents/adr/0002-ship-as-a-claude-code-plugin.md](./.agents/adr/0002-ship-as-a-claude-code-plugin.md).
+The repo is its own single-plugin marketplace for both Claude Code and Codex:
+
+- `.claude-plugin/marketplace.json` lists `mattpocock-skills`.
+- `.agents/plugins/marketplace.json` lists `wenren-skills`, whose installable package lives at `plugins/wenren-skills/`.
+
+The Codex plugin requires a single promoted-only `skills` path, so `plugins/wenren-skills/skills/` is a committed generated distribution. Never edit it directly. Run `python3 scripts/sync-codex-plugin.py` after changing a promoted skill or `.claude-plugin/plugin.json`, and run `python3 scripts/sync-codex-plugin.py --check` before committing. The sync command validates that the Claude manifest names every skill in the promoted buckets and no skill outside them. It also normalizes `disable-model-invocation` to `false` in the generated `SKILL.md` files because the Codex plugin contract rejects `true`; `agents/openai.yaml` remains copied unchanged and continues to control implicit invocation.
+
+When bumping the Claude release version, keep `.claude-plugin/plugin.json`'s `version` in sync with `package.json`'s — Claude uses the plugin `version` to decide when installed users see an update. Codex uses its own semver in `plugins/wenren-skills/.codex-plugin/plugin.json`; during local iteration, update its cachebuster with the `plugin-creator` helper instead of manually editing Marketplace configuration.
+
+Run `claude plugin validate . --strict` after touching either Claude manifest. Run the `plugin-creator` validator after touching the Codex manifest:
+
+```bash
+python3 /Users/one/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py plugins/wenren-skills
+```
+
+The distribution decision and invariants are recorded in [.agents/adr/0002-ship-as-a-claude-code-plugin.md](./.agents/adr/0002-ship-as-a-claude-code-plugin.md).
 
 Each skill entry in the top-level `README.md` must link the skill name to its `SKILL.md`.
 

@@ -1,8 +1,8 @@
-# Ship the skill set as a native Claude Code plugin; defer a native Codex plugin
+# Ship native Claude Code and Codex plugins from one promoted-skill list
 
 These skills have always been installable via [skills.sh](https://skills.sh/mattpocock/skills) (`npx skills add mattpocock/skills`), which copies editable skill files into a user's project across Claude Code, Codex, and other Agent-Skills-standard harnesses. A recurring request is a **plug-and-play** distribution: subscribe to the set as a read-only, always-current bundle you don't edit, rather than a fork you own. That is exactly what native plugin systems provide.
 
-We ship a native **Claude Code plugin** and, for now, **defer** a native **Codex plugin**. The split is forced by how each ecosystem's plugin manifest selects skills, against this repo's bucketed layout.
+We ship native **Claude Code** and **Codex** plugins while keeping the existing bucketed source layout. The two plugin formats select skills differently, so they use different distribution adapters backed by one explicit promoted-skill list.
 
 ## The constraint: bucketed skills vs. single-path selection
 
@@ -14,15 +14,23 @@ Skills live in bucket folders under `skills/` — `engineering/` and `productivi
   - Pointing at `./skills/` would also ship `deprecated/`, `in-progress/`, `personal/`, and `misc/` — retired, draft, and personal skills we deliberately don't promote.
   - A curated flat directory of **symlinks** into the buckets does not survive install: Codex copies the plugin tree into its cache and **drops symlinks**, so the skills arrive empty.
 
-The only robust ways to give Codex a single promoted-only path are (a) **restructure** so `skills/` contains only promoted skills (moving the non-promoted buckets out — a large blast radius across `CLAUDE.md`, `scripts/link-skills.sh`, the bucket READMEs, and the local dev workflow that relies on `in-progress/` and `personal/`), or (b) **commit duplicate copies** of promoted skills into a flat directory (a sync burden and a second source of truth). Both are structural decisions, not something to bundle into shipping the Claude plugin. This is very likely the original, half-remembered reason a plugin wasn't shipped earlier: the manifest formats didn't cleanly express a curated subset of a bucketed repo.
+The robust choices are to restructure all source buckets or to materialize a promoted-only Codex package. Moving the source buckets would disrupt local development and every existing installation path. A manually maintained copy would create a second source of truth.
 
 ## Decision
 
-- Ship the **Claude Code plugin** now (`.claude-plugin/plugin.json` + `.claude-plugin/marketplace.json`), curated to the promoted set, as the headline v1.2 deliverable.
-- Keep **skills.sh** as the universal installer — it already serves Codex and other harnesses today, so no Codex user is left without an install path.
-- **Defer** the native Codex plugin until we decide between restructuring `skills/` to promoted-only vs. committing a generated flat copy. Revisit when Codex either supports a `skills` array / include-list or preserves symlinks on install.
+- Keep `.claude-plugin/plugin.json`'s explicit `skills` array as the single promoted-skill list.
+- Keep the bucketed `skills/` tree as the editable source.
+- Materialize the listed directories as direct children of `plugins/wenren-skills/skills/` with `scripts/sync-codex-plugin.py`. Codex requires each direct child to be a skill directory, so the generated package is flat and contains no bucket directories.
+- Normalize `disable-model-invocation: true` to `false` only in generated `SKILL.md` files because the Codex plugin validator rejects `true`. Preserve `agents/openai.yaml` unchanged; its `policy.allow_implicit_invocation: false` remains the Codex control for user-only skills.
+- Commit the generated distribution so Codex's cache copy contains regular files rather than symlinks.
+- Publish that package through `.agents/plugins/marketplace.json`.
+- Keep the Claude Code plugin and skills.sh installation paths unchanged.
 
 ## Invariants this creates
 
-- Every promoted skill has an entry in `.claude-plugin/plugin.json`'s `skills` array (this already stood as a `CLAUDE.md` rule; it now also gates the plugin's contents).
+- Every promoted skill has exactly one entry in `.claude-plugin/plugin.json`'s `skills` array.
+- Every Claude manifest entry points into `skills/engineering/` or `skills/productivity/` and contains a `SKILL.md`.
+- Promoted skill names must be globally unique because the Codex distribution is flat.
+- `plugins/wenren-skills/skills/` deterministically matches the files reachable through that list, apart from the documented Codex frontmatter normalization. It is generated output and is never edited directly.
+- `python3 scripts/sync-codex-plugin.py --check` fails on a missing promoted entry, a non-promoted entry, a stale generated file, or changed generated content.
 - `.claude-plugin/plugin.json`'s `version` tracks `package.json`'s version — bump both together on release. Claude uses the plugin `version` to decide when installed users see an update.
