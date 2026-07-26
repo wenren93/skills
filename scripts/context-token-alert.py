@@ -126,7 +126,9 @@ def send_notification(total_tokens: int, context_window: int | None) -> None:
             "on run argv",
             "-e",
             "display notification (item 2 of argv) "
-            "with title (item 1 of argv)",
+            'with title (item 1 of argv) sound name "Glass"',
+            "-e",
+            "delay 1",
             "-e",
             "end run",
             title,

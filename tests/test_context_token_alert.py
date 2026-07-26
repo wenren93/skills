@@ -114,6 +114,8 @@ class ContextTokenAlertCliTests(unittest.TestCase):
         self.assertIn("150,000 / 258,400 Token", self.alerts()[0])
         self.assertIn("Codex 上下文提醒", self.alerts()[0])
         self.assertIn("当前会话上下文已使用", self.alerts()[0])
+        self.assertIn('sound name "Glass"', self.alerts()[0])
+        self.assertIn("delay 1", self.alerts()[0])
 
     def test_compaction_resets_alert_for_next_crossing(self):
         thread_id = "33333333-3333-4333-8333-333333333333"
